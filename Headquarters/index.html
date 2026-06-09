@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Catlol agency | Roblox Serverside executor</title>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Catlol agency | Roblox Serverside executor"/>
+<meta property="og:description" content="Good serverside executor solution for you. Load, inject, and execute scripts flawlessly."/>
+<meta property="og:image" content="https://files.catbox.moe/aww5pt.png"/>
+<meta property="og:site_name" content="Catlol Headquarters"/>
+<meta name="theme-color" content="#050505"/>
+<meta name="author" content="deleted_user_a0ecb3d407"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Catlol agency | Roblox Serverside executor"/>
+<meta name="twitter:description" content="Good serverside executor solution for you. Load, inject, and execute scripts flawlessly."/>
+<meta name="twitter:image" content="https://files.catbox.moe/aww5pt.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#050505; --bg2:#0f0f0f; --bg3:#161616; --bg4:#1c1c1c;
+  --border:#1a1a1a; --borderl:#2e2e2e;
+  --text:#efefef; --dim:#777; --muted:#444; --white:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);background-image:radial-gradient(circle at 50% 50%,rgba(255,255,255,0.03) 0%,transparent 70%);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);pointer-events:none;z-index:9999;}
+
+#intro-overlay{position:fixed;inset:0;background:#020202;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1.3s cubic-bezier(0.85,0,0.15,1);overflow:hidden;}
+#intro-overlay::before{content:'';position:absolute;top:-50%;left:0;width:100%;height:40%;background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.03),transparent);animation:scanlineMove 3s linear infinite;pointer-events:none;}
+@keyframes scanlineMove{0%{transform:translateY(0%)}100%{transform:translateY(400%)}}
+.intro-bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:40px 40px;background-position:center;mask-image:radial-gradient(circle,black 20%,transparent 80%);animation:introGridPan 12s linear infinite;}
+@keyframes introGridPan{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.1) rotate(2deg)}}
+.intro-hud-radar{position:absolute;width:min(80vw,450px);height:min(80vw,450px);border:1px dashed rgba(255,255,255,0.03);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:spinRadar 25s linear infinite;pointer-events:none;}
+.intro-hud-radar::before{content:'';position:absolute;width:75%;height:75%;border:1px solid rgba(255,255,255,0.015);border-radius:50%;border-left-color:rgba(255,255,255,0.08);animation:spinRadarReverse 10s linear infinite;}
+@keyframes spinRadar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinRadarReverse{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+.intro-container{position:relative;z-index:2;display:flex;gap:clamp(6px,1.5vw,15px);padding:0 20px;text-align:center;justify-content:center;}
+.intro-char{font-family:'DM Sans',sans-serif;font-size:clamp(2.2rem,6.5vw,4.8rem);font-weight:900;color:var(--white);text-transform:uppercase;opacity:0;transform:translateY(30px) scale(0.9);filter:blur(12px);animation:letterAppear 0.9s cubic-bezier(0.34,1.56,0.64,1) forwards;display:inline-block;text-shadow:0 0 30px rgba(255,255,255,0.15);}
+@keyframes letterAppear{to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.intro-community-text{position:relative;z-index:2;margin-top:2.5rem;font-family:'Space Mono',monospace;font-size:clamp(0.65rem,2vw,0.8rem);color:var(--white);letter-spacing:0.45em;text-transform:uppercase;font-weight:700;text-align:center;text-indent:0.45em;animation:cyberBlink 1.4s infinite ease-in-out;}
+@keyframes cyberBlink{0%,100%{opacity:0.2;text-shadow:0 0 0px rgba(255,255,255,0)}45%,55%{opacity:1;text-shadow:0 0 15px rgba(255,255,255,0.6)}50%{opacity:0.7}}
+#intro-overlay.fade-out{transform:translateY(-100%);}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:58px;display:flex;align-items:center;padding:0 2rem;background:rgba(5,5,5,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);justify-content:space-between;}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:0.18em;color:var(--white);display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+.nav-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--white);animation:breathe 3s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,0.4)}50%{opacity:0.5;box-shadow:0 0 0 5px rgba(255,255,255,0)}}
+.nav-links{display:flex;gap:2px;list-style:none;}
+.nav-links a{display:block;padding:7px 15px;font-size:0.78rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--dim);text-decoration:none;border-radius:5px;position:relative;transition:all .2s;}
+.nav-links a::after{content:'';position:absolute;bottom:4px;left:50%;width:0;height:1px;background:var(--white);transform:translateX(-50%);transition:width .25s;}
+.nav-links a:hover{color:var(--white);}
+.nav-links a:hover::after{width:60%;}
+.nav-links a.active{color:var(--white);background:rgba(255,255,255,0.06);}
+.nav-links a.active::after{width:60%;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);transition:all .3s;border-radius:2px;}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px);}
+.hamburger.open span:nth-child(2){opacity:0;transform:translateX(-8px);}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px);}
+.mob-menu{display:none;position:fixed;top:58px;left:0;right:0;background:rgba(5,5,5,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);z-index:499;flex-direction:column;overflow:hidden;max-height:0;transition:max-height .35s ease;}
+.mob-menu.open{display:flex;max-height:300px;}
+.mob-menu a{padding:15px 2rem;font-size:0.85rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);text-decoration:none;border-bottom:1px solid var(--border);transition:all .2s;}
+.mob-menu a:hover,.mob-menu a.active{color:var(--white);background:rgba(255,255,255,0.04);padding-left:2.6rem;}
+
+.page{display:none;min-height:100vh;padding-top:58px;position:relative;overflow:hidden;opacity:0;transform:translateY(12px) scale(0.98);filter:blur(4px);transition:opacity 0.5s cubic-bezier(0.25,1,0.5,1),transform 0.5s cubic-bezier(0.25,1,0.5,1),filter 0.5s cubic-bezier(0.25,1,0.5,1);}
+.page.active{display:block;z-index:1;}
+.page.fade-in-active{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}
+
+.hero{position:relative;min-height:calc(100vh - 58px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);background-size:70px 70px;animation:gridmove 25s linear infinite;}
+@keyframes gridmove{0%{background-position:0 0}100%{background-position:70px 70px}}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbfloat 14s ease-in-out infinite;pointer-events:none;}
+.orb1{width:600px;height:600px;background:rgba(255,255,255,0.01);top:-150px;left:-100px;}
+.orb2{width:500px;height:500px;background:rgba(255,255,255,0.01);bottom:-80px;right:-80px;animation-delay:-7s;}
+@keyframes orbfloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.03)}66%{transform:translate(-30px,40px) scale(0.97)}}
+.hero-corner{position:absolute;width:80px;height:80px;border-color:rgba(255,255,255,0.05);border-style:solid;}
+.hero-corner.tl{top:2rem;left:2rem;border-width:1px 0 0 1px;}
+.hero-corner.tr{top:2rem;right:2rem;border-width:1px 1px 0 0;}
+.hero-corner.bl{bottom:2rem;left:2rem;border-width:0 0 1px 1px;}
+.hero-corner.br{bottom:2rem;right:2rem;border-width:0 1px 1px 0;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.03);border:1px solid var(--borderl);padding:5px 16px;border-radius:100px;font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--dim);letter-spacing:0.12em;margin-bottom:2rem;animation:fadedown .8s ease both;}
+@keyframes fadedown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--white);position:relative;}
+.live-dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--white);animation:ring 2s ease-out infinite;}
+@keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(2.5)}}
+.hero-title-top{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,11vw,8rem);line-height:.95;letter-spacing:0.04em;color:var(--white);animation:splitup .9s cubic-bezier(.16,1,.3,1) .1s both;display:block;}
+.hero-title-bot{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,11vw,8rem);line-height:.95;letter-spacing:0.04em;color:var(--muted);animation:splitup .9s cubic-bezier(.16,1,.3,1) .2s both;display:block;}
+@keyframes splitup{from{opacity:0;transform:translateY(40px) skewY(2deg)}to{opacity:1;transform:none}}
+.hero-divider{width:40px;height:2px;background:var(--borderl);margin:1.5rem auto;animation:expandw .8s ease .4s both;}
+@keyframes expandw{from{width:0}to{width:40px}}
+.hero-desc{max-width:440px;color:var(--dim);font-size:0.93rem;line-height:1.75;margin-bottom:2.5rem;animation:fadeup .8s ease .5s both;}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:fadeup .8s ease .6s both;margin-bottom:2.5rem;}
+.btn{padding:11px 26px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;border:none;cursor:pointer;border-radius:5px;position:relative;overflow:hidden;transition:all .2s;}
+.btn::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,0.08);transform:translateX(-110%) skewX(-15deg);transition:transform .4s;}
+.btn:hover::before{transform:translateX(110%) skewX(-15deg);}
+.btn:hover{transform:translateY(-2px);}
+.btn-primary{background:var(--white);color:var(--bg);}
+.btn-primary:hover{box-shadow:0 8px 30px rgba(255,255,255,0.15);}
+.btn-ghost{background:transparent;color:var(--dim);border:1px solid var(--borderl);}
+.btn-ghost:hover{color:var(--white);border-color:var(--dim);}
+
+.embed-generator-area{width:100%;max-width:540px;background:#090909;border:1px solid #141414;border-radius:14px;padding:1.2rem;text-align:left;margin-top:1rem;margin-bottom:2rem;box-shadow:0 30px 60px rgba(0,0,0,0.6);animation:fadeup .8s ease .7s both;}
+.catlol-embed-card{background:rgba(2,2,2,0.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:1.4rem;display:flex;flex-direction:column;gap:1.2rem;transition:all 0.5s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;}
+.catlol-embed-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:linear-gradient(to bottom,#ffffff,#222222);}
+.catlol-embed-content{display:flex;flex-direction:column;gap:8px;}
+.catlol-embed-author{font-family:'Space Mono',monospace;font-size:0.68rem;font-weight:700;color:#aaaaaa;letter-spacing:0.05em;display:flex;align-items:center;gap:6px;}
+.catlol-embed-author::after{content:'✓';font-size:0.55rem;background:#fff;color:#000;width:10px;height:10px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;}
+.catlol-embed-title{font-family:'DM Sans',sans-serif;font-size:1.15rem;font-weight:700;color:#ffffff;text-decoration:none;letter-spacing:-0.01em;line-height:1.3;transition:color 0.2s;display:inline-block;}
+.catlol-embed-title:hover{color:#cccccc;}
+.catlol-embed-desc{font-size:0.82rem;color:#777777;line-height:1.5;font-family:'Space Mono',monospace;}
+.catlol-embed-developer{font-family:'Space Mono',monospace;font-size:0.7rem;color:#888888;margin-top:2px;}
+.catlol-embed-developer span{color:#ffffff;font-weight:600;}
+.catlol-embed-footer{font-family:'Space Mono',monospace;font-size:0.6rem;color:#444444;text-transform:uppercase;letter-spacing:0.1em;margin-top:4px;}
+.catlol-embed-thumb-wrapper{position:relative;width:100%;max-height:380px;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#020202;display:flex;align-items:center;justify-content:center;}
+.catlol-embed-thumb{width:100%;height:auto;max-height:380px;object-fit:contain;transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);}
+.catlol-embed-card:hover .catlol-embed-thumb{transform:scale(1.02);}
+
+.stat-strip{position:relative;display:flex;margin-top:2rem;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:100%;max-width:580px;animation:fadeup .8s ease .8s both;}
+.stat-strip-item{flex:1;padding:1.2rem 1rem;text-align:center;border-right:1px solid var(--border);transition:background .25s;}
+.stat-strip-item:last-child{border-right:none;}
+.stat-strip-item:hover{background:var(--bg2);}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;color:var(--white);}
+.sl{font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+
+.steps-section{padding:6rem 2rem;max-width:1100px;margin:0 auto;text-align:center;border-top:1px solid var(--border);}
+.steps-eyebrow{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8rem;}
+.steps-main-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--white);letter-spacing:0.02em;margin-bottom:1rem;}
+.steps-main-title span{color:var(--white);text-decoration:underline;text-underline-offset:6px;}
+.steps-sub{color:var(--dim);font-size:0.88rem;max-width:580px;margin:0 auto 4rem auto;line-height:1.6;}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:left;}
+.step-card{background:var(--bg2);border:1px solid var(--border);padding:2rem 1.5rem;border-radius:8px;position:relative;transition:all 0.3s ease;}
+.step-card:hover{border-color:var(--borderl);background:var(--bg3);transform:translateY(-4px);}
+.step-icon-box{width:42px;height:42px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.2);border-radius:6px;display:flex;align-items:center;justify-content:center;margin-bottom:2rem;color:var(--white);}
+.step-number{position:absolute;top:1.5rem;right:1.5rem;font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:rgba(255,255,255,0.02);line-height:0.8;transition:color 0.3s;}
+.step-card:hover .step-number{color:rgba(255,255,255,0.05);}
+.step-title{font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:0.6rem;}
+.step-body{font-size:0.82rem;color:var(--dim);line-height:1.6;}
+
+.section{padding:5rem 2rem;max-width:860px;margin:0 auto;}
+.s-eyebrow{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:10px;}
+.s-eyebrow::before{content:'';display:block;width:20px;height:1px;background:var(--muted);}
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:.04em;color:var(--white);margin-bottom:.5rem;line-height:1;}
+.s-desc{color:var(--dim);font-size:.93rem;line-height:1.75;margin-bottom:3rem;max-width:520px;}
+
+.rules-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.rule-card{background:var(--bg2);padding:2rem 1.8rem;position:relative;overflow:hidden;transition:all .25s;}
+.rule-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.02),transparent);transition:left .5s;}
+.rule-card:hover::before{left:100%;}
+.rule-card:hover{background:var(--bg3);}
+.rule-index{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.15em;margin-bottom:12rem;}
+.rule-icon{font-size:1.5rem;margin-bottom:.9rem;display:inline-flex;align-items:center;color:var(--dim);transition:transform .3s,color .3s;}
+.rule-card:hover .rule-icon{transform:scale(1.12) rotate(-3deg);color:var(--white);}
+.rule-name{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.5rem;letter-spacing:-.01em;}
+.rule-body{font-size:.85rem;color:var(--dim);line-height:1.7;}
+.rule-tag{display:inline-block;margin-top:1rem;padding:3px 10px;border-radius:100px;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.08em;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted);}
+.rule-tag.danger{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.25);color:var(--white);}
+
+.tos-wrap{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.tos-row{display:flex;gap:1.8rem;padding:1.8rem 2rem;background:var(--bg2);border-bottom:1px solid var(--border);position:relative;transition:all .2s;}
+.tos-row:last-child{border-bottom:none;}
+.tos-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent;transition:background .25s;}
+.tos-row:hover{background:var(--bg3);padding-left:2.4rem;}
+.tos-row:hover::before{background:var(--borderl);}
+.tos-n{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);flex-shrink:0;padding-top:3px;min-width:2rem;}
+.tos-name{font-size:.97rem;font-weight:700;color:var(--white);margin-bottom:.45rem;letter-spacing:-.01em;}
+.tos-body{font-size:.85rem;color:var(--dim);line-height:1.7;}
+
+.d-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:2rem;}
+.d-stat{background:var(--bg2);padding:1.6rem 1.5rem;display:flex;flex-direction:column;justify-content:center;transition:background .2s;}
+.d-stat:hover{background:var(--bg3);}
+.d-stat-label{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.5rem;}
+.d-stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.04em;color:var(--white);line-height:1;}
+.d-stat-sub{font-size:.73rem;color:var(--muted);margin-top:4px;}
+.live-clock-container{display:flex;align-items:center;justify-content:center;padding:0.1rem;}
+.analog-clock{width:90px;height:90px;border:1px solid rgba(255,255,255,0.08);border-radius:50%;position:relative;background:#1a1d20;box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),0 4px 10px rgba(0,0,0,0.3);}
+.clock-number{position:absolute;width:100%;height:100%;text-align:center;font-family:'DM Sans',sans-serif;font-size:0.68rem;font-weight:500;color:rgba(255,255,255,0.9);padding:3px;}
+.n-1{transform:rotate(30deg)}.n-1 span{display:block;transform:rotate(-30deg)}
+.n-2{transform:rotate(60deg)}.n-2 span{display:block;transform:rotate(-60deg)}
+.n-3{transform:rotate(90deg)}.n-3 span{display:block;transform:rotate(-90deg)}
+.n-4{transform:rotate(120deg)}.n-4 span{display:block;transform:rotate(-120deg)}
+.n-5{transform:rotate(150deg)}.n-5 span{display:block;transform:rotate(-150deg)}
+.n-6{transform:rotate(180deg)}.n-6 span{display:block;transform:rotate(-180deg)}
+.n-7{transform:rotate(210deg)}.n-7 span{display:block;transform:rotate(-210deg)}
+.n-8{transform:rotate(240deg)}.n-8 span{display:block;transform:rotate(-240deg)}
+.n-9{transform:rotate(270deg)}.n-9 span{display:block;transform:rotate(-270deg)}
+.n-10{transform:rotate(300deg)}.n-10 span{display:block;transform:rotate(-300deg)}
+.n-11{transform:rotate(330deg)}.n-11 span{display:block;transform:rotate(-330deg)}
+.n-12{transform:rotate(0deg)}.n-12 span{display:block;transform:rotate(0deg)}
+.analog-clock .hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;}
+.analog-clock .hour{width:2.5px;height:24px;margin-left:-1.25px;background:var(--white);border-radius:2px;z-index:2;}
+.analog-clock .minute{width:2px;height:34px;margin-left:-1px;background:#dcdcdc;border-radius:2px;z-index:3;}
+.analog-clock .second{width:1.2px;height:44px;margin-left:-0.6px;background:#fff;z-index:4;transform-origin:center 36px;bottom:calc(50% - 8px);}
+.analog-clock .center-dot{width:5px;height:5px;background:#fff;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;}
+
+footer{border-top:1px solid var(--border);padding:1.8rem 2rem;text-align:center;}
+footer p{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em;}
+
+@media(max-width:920px){.steps-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.d-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .rules-wrap{grid-template-columns:1fr}.d-stats{grid-template-columns:1fr}
+  .stat-strip{flex-direction:column}
+  .stat-strip-item{border-right:none;border-bottom:1px solid var(--border)}
+  .stat-strip-item:last-child{border-bottom:none}
+  .tos-row{flex-direction:column;gap:.4rem;padding-left:1.5rem}
+  .hero-corner{width:50px;height:50px}
+  .steps-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="intro-overlay">
+  <div class="intro-bg-grid"></div>
+  <div class="intro-hud-radar"></div>
+  <div class="intro-container">
+    <span class="intro-char" style="animation-delay:.2s">C</span>
+    <span class="intro-char" style="animation-delay:.4s">A</span>
+    <span class="intro-char" style="animation-delay:.6s">T</span>
+    <span class="intro-char" style="animation-delay:.8s">L</span>
+    <span class="intro-char" style="animation-delay:1.0s">O</span>
+    <span class="intro-char" style="animation-delay:1.2s">L</span>
+    <span style="width:clamp(10px,3vw,25px)"></span>
+    <span class="intro-char" style="animation-delay:1.4s">A</span>
+    <span class="intro-char" style="animation-delay:1.6s">G</span>
+    <span class="intro-char" style="animation-delay:1.8s">E</span>
+    <span class="intro-char" style="animation-delay:2.0s">N</span>
+    <span class="intro-char" style="animation-delay:2.2s">C</span>
+    <span class="intro-char" style="animation-delay:2.4s">Y</span>
+  </div>
+  <div class="intro-community-text">True catlol headquarters</div>
+</div>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('home')"><span class="nav-logo-dot"></span>TRUE — CATLOL</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" data-page="home" onclick="showPage('home');return false;">Home</a></li>
+    <li><a href="#" data-page="rules" onclick="showPage('rules');return false;">Rules</a></li>
+    <li><a href="#" data-page="tos" onclick="showPage('tos');return false;">Terms</a></li>
+    <li><a href="#" data-page="dashboard" onclick="showPage('dashboard');return false;">Dashboard</a></li>
+  </ul>
+  <div class="hamburger" id="hbg" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mob-menu" id="mobMenu">
+  <a href="#" class="active" data-page="home" onclick="showPage('home');return false;">Home</a>
+  <a href="#" data-page="rules" onclick="showPage('rules');return false;">Rules</a>
+  <a href="#" data-page="tos" onclick="showPage('tos');return false;">Terms of Service</a>
+  <a href="#" data-page="dashboard" onclick="showPage('dashboard');return false;">Dashboard</a>
+</div>
+
+<div class="page active fade-in-active" id="page-home">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="orb orb1"></div><div class="orb orb2"></div>
+    <div class="hero-corner tl"></div><div class="hero-corner tr"></div>
+    <div class="hero-corner bl"></div><div class="hero-corner br"></div>
+    <div class="hero-badge"><span class="live-dot"></span>TRUE — CATLOL &nbsp;/&nbsp; HEADQUARTERS</div>
+    <div class="hero-headline"><span class="hero-title-top">CATLOL</span><span class="hero-title-bot">HEADQUARTERS</span></div>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">Official website for True Catlol Headquarters. All members must acknowledge, understand, and comply with the rules and serverside tos.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="showPage('rules')">Read Rules</button>
+      <button class="btn btn-ghost" onclick="showPage('tos')">View ToS</button>
+      <button class="btn btn-ghost" onclick="showPage('dashboard')">Dashboard</button>
+    </div>
+    <div class="embed-generator-area">
+      <div class="catlol-embed-card visible" id="embedCard">
+        <div class="catlol-embed-content">
+          <div class="catlol-embed-author">Catlol Headquarters</div>
+          <a href="https://catbox.moe" target="_blank" class="catlol-embed-title">Catlol agency | Roblox Serverside executor</a>
+          <div class="catlol-embed-desc">Roblox Agent Serverside Executor Solution By normal.catlol.</div>
+          <div class="catlol-embed-developer">Web Developer: <span>deleted_user_a0ecb3d407</span></div>
+          <div class="catlol-embed-footer">files.catbox.moe</div>
+        </div>
+        <div class="catlol-embed-thumb-wrapper">
+          <img src="https://files.catbox.moe/aww5pt.png" class="catlol-embed-thumb" alt="preview">
+        </div>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-strip-item">
+        <div class="sv" style="color:var(--white);font-size:1rem;">• ONLINE</div>
+        <div class="sl">Server</div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="sv" id="strip-total-members">--</div>
+        <div class="sl">Total Member</div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="sv" id="strip-online-members" style="color:var(--white);">--</div>
+        <div class="sl">Online</div>
+      </div>
+      <div class="stat-strip-item">
+        <div class="sv">2025</div>
+        <div class="sl">Founded</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps-section">
+    <p class="steps-eyebrow">03 / Getting Started</p>
+    <h2 class="steps-main-title">Register to <span>Headquarters</span> in four steps.</h2>
+    <p class="steps-sub">Register your account, link your Roblox, write or load a script, execute. No client mods, no downloads — the most stable serverside in asian.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">01</div>
+        <div class="step-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></div>
+        <h3 class="step-title">Get access</h3>
+        <p class="step-body">Register your account to database — lifetime access.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">02</div>
+        <div class="step-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></div>
+        <h3 class="step-title">Link Roblox</h3>
+        <p class="step-body">Connect your Roblox account. Just enter your username — no setup.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">03</div>
+        <div class="step-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+        <h3 class="step-title">Write or load</h3>
+        <p class="step-body">Write Luau in the internal executor, or load any of 10+ scripts straight from the hub.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">04</div>
+        <div class="step-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+        <h3 class="step-title">Execute</h3>
+        <p class="step-body">Hit Execute and watch it run on a live server in milliseconds. No publish, no rejoin.</p>
+      </div>
+    </div>
+  </div>
+  <footer><p>© 2026 TRUE CATLOL HEADQUARTER</p></footer>
+</div>
+
+<div class="page" id="page-rules">
+  <div class="section">
+    <p class="s-eyebrow">Server Rules</p>
+    <h2 class="s-title">Headquarters Regulations</h2>
+    <p class="s-desc">All members inside headquarters must follow every rules and keep all privacy safe.</p>
+    <div class="rules-wrap">
+      <div class="rule-card">
+        <div class="rule-index">RULE 01</div>
+        <span class="rule-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></span>
+        <div class="rule-name">Follow Discord ToS</div>
+        <div class="rule-body">Every member must follow discord tos failure to comply may result in moderation action.</div>
+        <span class="rule-tag">MANDATORY</span>
+      </div>
+      <div class="rule-card">
+        <div class="rule-index">RULE 02</div>
+        <span class="rule-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
+        <div class="rule-name">Protect Headquarters Privacy</div>
+        <div class="rule-body">All member must keep headquarters information, chat, and files Do not leak any headquarters information to non headquarters.</div>
+        <span class="rule-tag">MANDATORY</span>
+      </div>
+      <div class="rule-card">
+        <div class="rule-index">RULE 03</div>
+        <span class="rule-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+        <div class="rule-name">Maintain Mutual Respect</div>
+        <div class="rule-body">Every member must respect each other and avoid toxic behavior inside server environment.</div>
+        <span class="rule-tag">MANDATORY</span>
+      </div>
+      <div class="rule-card">
+        <div class="rule-index">RULE 04</div>
+        <span class="rule-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></span>
+        <div class="rule-name">Zero Unauthorized Distribution</div>
+        <div class="rule-body">Sharing Website link or screenshot website page without permission will result permanent ban with no chance.</div>
+        <span class="rule-tag danger">PERMANENT BAN</span>
+      </div>
+    </div>
+  </div>
+  <footer><p>© 2026 TRUE CATLOL HEADQUARTERS — INTERNAL RULES</p></footer>
+</div>
+
+<div class="page" id="page-tos">
+  <div class="section">
+    <p class="s-eyebrow">Terms of Service</p>
+    <h2 class="s-title">Agency Agreements</h2>
+    <p class="s-desc">By accessing or using internal serverside systems, all members automatically agree to all terms.</p>
+    <div class="tos-wrap">
+      <div class="tos-row"><div class="tos-n">01</div><div><div class="tos-name">Access Agreement</div><div class="tos-body">Our serverside access is strictly private, Any attempt to grant unauthorized whitelist access will result in a permanent ban.</div></div></div>
+      <div class="tos-row"><div class="tos-n">02</div><div><div class="tos-name">Usage Responsibility</div><div class="tos-body">Every user is fully responsible for their own activities while using the serverside, Any abuse, disruption, destruction, or harassment directed toward other player is strictly probhited.</div></div></div>
+      <div class="tos-row"><div class="tos-n">03</div><div><div class="tos-name">Data & Privacy</div><div class="tos-body">By joining this server all members acknowledge and agree that all user data is stored and processed in accordance with our data privacy policy.</div></div></div>
+      <div class="tos-row"><div class="tos-n">04</div><div><div class="tos-name">Service Availability</div><div class="tos-body">Headquarters systems may change, shutdown, update, or become unavailable at any time without prior notice. Access is not guaranteed permanently.</div></div></div>
+      <div class="tos-row"><div class="tos-n">05</div><div><div class="tos-name">Blacklist Policy</div><div class="tos-body">Agent must not engage in behavior that significantly disrupts or negatively affects the gameplay experience of other players.</div></div></div>
+      <div class="tos-row"><div class="tos-n">06</div><div><div class="tos-name">Agreement Confirmation</div><div class="tos-body">By joining our server thats mean you agree with our terms of service serverside if you broke our terms of service you may get kicked.</div></div></div>
+    </div>
+  </div>
+  <footer><p>© 2026 TRUE CATLOL HEADQUARTERS — TERMS OF SERVICE</p></footer>
+</div>
+
+<div class="page" id="page-dashboard">
+  <div class="section">
+    <p class="s-eyebrow">Dashboard</p>
+    <h2 class="s-title">HQ Control Panel</h2>
+    <p class="s-desc">Real-time terminal tracking structural systems and runtime information across True Catlol networks.</p>
+    <div class="d-stats">
+      <div class="d-stat"><div class="d-stat-label">Serverside Status</div><div class="d-stat-val green">DOWN</div><div class="d-stat-sub">All systems nominal</div></div>
+      <div style="display:contents;">
+        <div class="d-stat"><div class="d-stat-label">Digital Clock (WIB)</div><div class="d-stat-val" id="clock" style="font-size:1.3rem;letter-spacing:.06em;">--:--:--</div><div class="d-stat-sub">UTC+7 timezone</div></div>
+        <div class="d-stat">
+          <div class="d-stat-label">Owner Live Clock</div>
+          <div class="live-clock-container">
+            <div class="analog-clock" id="liveClock">
+              <div class="clock-number n-1"><span>1</span></div><div class="clock-number n-2"><span>2</span></div><div class="clock-number n-3"><span>3</span></div><div class="clock-number n-4"><span>4</span></div><div class="clock-number n-5"><span>5</span></div><div class="clock-number n-6"><span>6</span></div><div class="clock-number n-7"><span>7</span></div><div class="clock-number n-8"><span>8</span></div><div class="clock-number n-9"><span>9</span></div><div class="clock-number n-10"><span>10</span></div><div class="clock-number n-11"><span>11</span></div><div class="clock-number n-12"><span>12</span></div>
+              <div class="hand hour" id="hourHand"></div><div class="hand minute" id="minHand"></div><div class="hand second" id="secHand"></div><div class="center-dot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-stat"><div class="d-stat-label">Session Uptime</div><div class="d-stat-val" id="uptime" style="font-size:1.2rem;letter-spacing:.04em;">0s</div><div class="d-stat-sub">Since website loaded</div></div>
+    </div>
+  </div>
+  <footer><p>© 2026 TRUE CATLOL HEADQUARTERS — INTERNAL DASHBOARD</p></footer>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const overlay = document.getElementById('intro-overlay');
+    if (overlay) {
+      overlay.classList.add('fade-out');
+      setTimeout(() => { overlay.style.display = 'none'; }, 1300);
+    }
+  }, 5000);
+});
+
+function showPage(name) {
+  const curr = document.querySelector('.page.active');
+  const target = document.getElementById('page-' + name);
+  if (!target) return;
+  if (curr && curr !== target) {
+    curr.classList.remove('fade-in-active');
+    curr.classList.remove('active');
+    target.classList.add('active');
+    setTimeout(() => target.classList.add('fade-in-active'), 20);
+  } else if (!curr) {
+    target.classList.add('active');
+    setTimeout(() => target.classList.add('fade-in-active'), 20);
+  }
+  document.querySelectorAll('.nav-links a, .mob-menu a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === name);
+  });
+  const mob = document.getElementById('mobMenu');
+  const hbg = document.getElementById('hbg');
+  if (mob && mob.classList.contains('open')) {
+    mob.classList.remove('open');
+    hbg.classList.remove('open');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMenu() {
+  document.getElementById('mobMenu').classList.toggle('open');
+  document.getElementById('hbg').classList.toggle('open');
+}
+
+function getWIB() {
+  const d = new Date();
+  return new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 7 * 3600000);
+}
+
+function updateClock() {
+  const t = getWIB();
+  const p = x => String(x).padStart(2, '0');
+  const dc = document.getElementById('clock');
+  if (dc) dc.textContent = p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds());
+  const hr = t.getHours(), mn = t.getMinutes(), sc = t.getSeconds(), ms = t.getMilliseconds();
+  const hh = document.getElementById('hourHand');
+  const mh = document.getElementById('minHand');
+  const sh = document.getElementById('secHand');
+  if (hh) hh.style.transform = `rotate(${(hr % 12) * 30 + mn * 0.5}deg)`;
+  if (mh) mh.style.transform = `rotate(${mn * 6 + sc * 0.1}deg)`;
+  if (sh) sh.style.transform = `rotate(${sc * 6 + ms * 0.006}deg)`;
+}
+(function clockLoop() { updateClock(); requestAnimationFrame(clockLoop); })();
+
+const t0 = Date.now();
+setInterval(() => {
+  const s = Math.floor((Date.now() - t0) / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const el = document.getElementById('uptime');
+  if (el) el.textContent = h ? h + 'h ' + m + 'm ' + r + 's' : m ? m + 'm ' + r + 's' : r + 's';
+}, 1000);
+
+async function loadMemberCount() {
+  const elTotal = document.getElementById('strip-total-members');
+  const elOnline = document.getElementById('strip-online-members');
+
+  try {
+    const r = await fetch('/api/member-count');
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (elTotal) elTotal.textContent = d.totalMembers ?? '--';
+    if (elOnline) elOnline.textContent = d.onlineMembers ?? '--';
+  } catch {
+    if (elTotal) elTotal.textContent = '--';
+    if (elOnline) elOnline.textContent = '--';
+  }
+}
+
+loadMemberCount();
+setInterval(loadMemberCount, 60000);
+</script>
+</body>
+</html>
